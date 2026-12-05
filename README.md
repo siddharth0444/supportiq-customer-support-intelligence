@@ -35,6 +35,16 @@ streamlit run app.py
 
 Dashboard: http://localhost:8501 · API docs: http://127.0.0.1:8000/docs
 
+### Run the API with Docker
+The image trains the baseline model at build time, so it serves predictions as soon as it starts.
+
+```bash
+docker build -t supportiq-api .
+docker run -p 8000:8000 supportiq-api
+```
+
+The container listens on `$PORT` (default 8000), so it also runs on hosts such as Render, Railway or Fly.io.
+
 ## API
 ```bash
 curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" -d '{"text":"I was charged twice and need a refund immediately"}'
@@ -50,6 +60,7 @@ scripts/         # synthetic demo data generator
 tests/           # API, preprocessing and rules tests
 data/            # generated sample tickets
 .github/workflows/ci.yml
+Dockerfile       # API container image
 ```
 
 ## Data and model limitations
@@ -71,9 +82,10 @@ ruff check .
 - [x] Sentiment and priority baselines
 - [x] Prediction API and Streamlit MVP
 - [x] Tests and CI workflow
+- [x] Docker image for the API
 - [ ] Human-labelled benchmark and model comparison
 - [ ] Database-backed ticket history and authentication
-- [ ] Monitoring, drift reports and deployment
+- [ ] Monitoring, drift reports and hosted deployment
 
 ## License
 MIT.
