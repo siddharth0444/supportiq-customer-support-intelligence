@@ -27,3 +27,25 @@ jobs:
         run: pytest
       - name: Lint
         run: ruff check .
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t supportiq-api .
+      - name: Smoke test the container
+        run: |
+          docker run -d --name api -p 8000:8000 supportiq-api
+          for i in $(seq 1 30); do
+            curl -fs http://127.0.0.1:8000/health && break
+            sleep 1
+          done
+          curl -fs http://127.0.0.1:8000/health | grep '"model_loaded":true'
+          curl -fs -X POST http://127.0.0.1:8000/predict \
+            -H "Content-Type: application/json" \
+            -d '{"text":"I was charged twice and need a refund"}'
+      - name: Show container logs
+        if: failure()
+        run: docker logs api
