@@ -52,6 +52,22 @@ curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" -
 
 Batch endpoint: `POST /analyze-csv` with multipart field `file` containing a CSV with a `text` column.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    A[("Demo ticket data<br/>synthetic")] --> B["Training<br/>TF-IDF + Logistic Regression"]
+    B --> C[("Intent model<br/>joblib")]
+    C --> D["Ticket predictor"]
+    D --> D1["Text normalisation"]
+    D1 --> D2["Intent + confidence"]
+    D1 --> D3["Lexicon sentiment"]
+    D2 --> D4["Rule-based priority"]
+    D3 --> D4
+    D --> E["FastAPI<br/>/predict · /analyze-csv · /health"]
+    D --> F["Streamlit + Plotly<br/>dashboard"]
+```
+
 ## Repository layout
 ```text
 app.py
